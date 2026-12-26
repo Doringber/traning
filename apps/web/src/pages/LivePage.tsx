@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AvatarStage } from "../components/AvatarStage";
 import { Metric } from "../components/Metric";
+import { PortraitAvatar } from "../components/PortraitAvatar";
 import { useVision } from "../hooks/useVision";
 import { playTts, useVoice } from "../hooks/useVoice";
 import { api } from "../lib/api";
@@ -27,6 +28,7 @@ export function LivePage({ session, openingTts, onSession, onEnded }: Props) {
   const [typed, setTyped] = useState("");
   const [voice, setVoice] = useState<VoiceMetrics>({});
   const [customAvatar, setCustomAvatar] = useState<string | null>(null);
+  const [avatarMode, setAvatarMode] = useState<"portrait" | "glb">("portrait");
   const abortRef = useRef(false);
   const started = useRef(Date.now());
   const sessionRef = useRef(session);
@@ -107,49 +109,80 @@ export function LivePage({ session, openingTts, onSession, onEnded }: Props) {
     <div className="h-[calc(100%-57px)] grid lg:grid-cols-[1fr_340px]">
       <section className="relative p-4">
         <div className="relative h-full rounded-[28px] overflow-hidden shadow-stage bg-[#0b1016] border border-white/5">
-          <AvatarStage mood={mood} speaking={speaking} amplitude={amp} currentWord={word} customUrl={customAvatar} />
+          {avatarMode === "glb" && customAvatar ? (
+            <AvatarStage mood={mood} speaking={speaking} amplitude={amp} currentWord={word} customUrl={customAvatar} />
+          ) : (
+            <PortraitAvatar mood={mood} speaking={speaking} amplitude={amp} />
+          )}
           <div className="absolute left-4 top-4 glass rounded-full px-3 py-1 text-xs text-white/70">
             {mood === "listening" ? "Listening" : mood === "thinking" ? "Thinking" : mood === "speaking" ? "Emma is speaking" : "Ready"}
           </div>
-          <div className="absolute right-4 top-4 flex gap-2">
-            <label className="glass rounded-full px-3 py-1 text-xs cursor-pointer">
-              Custom GLB
+          <div className="absolute right-4 top-4 flex items-center gap-2">
+            {customAvatar && (
+              <div className="glass rounded-full p-1 flex text-xs">
+                <button
+                  onClick={() => setAvatarMode("portrait")}
+                  className={`rounded-full px-3 py-1 ${avatarMode === "portrait" ? "bg-white/10 text-gold-300" : "text-white/60"}`}
+                >
+                  Emma Portrait
+                </button>
+                <button
+                  onClick={() => setAvatarMode("glb")}
+                  className={`rounded-full px-3 py-1 ${avatarMode === "glb" ? "bg-white/10 text-gold-300" : "text-white/60"}`}
+                >
+                  Custom 3D GLB
+                </button>
+              </div>
+            )}
+            <label className="glass rounded-full px-3 py-1 text-xs cursor-pointer text-white/70">
+              Upload GLB
               <input
                 type="file"
                 accept=".glb,.gltf"
                 className="hidden"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) setCustomAvatar(URL.createObjectURL(f));
+                  if (!f) return;
+                  setCustomAvatar(URL.createObjectURL(f));
+                  setAvatarMode("glb");
                 }}
               />
             </label>
           </div>
 
-          <div className="absolute left-4 bottom-4 w-52 rounded-2xl overflow-hidden border border-white/10 bg-black/40">
-            <div className="relative aspect-[4/3] bg-[#121820]">
+          <div className="absolute left-4 bottom-4 w-56 rounded-2xl overflow-hidden border border-white/10 bg-black/35 backdrop-blur-md">
+            <div className="relative aspect-[4/3] bg-[#121820]/80">
               <video
                 ref={videoRef}
                 className={`absolute inset-0 w-full h-full object-cover opacity-90 ${vision.source === "simulated" ? "invisible" : ""}`}
                 muted
                 playsInline
               />
-              <canvas ref={overlayRef} className="absolute inset-0 w-full h-full" />
+              <canvas
+                ref={overlayRef}
+                className={`absolute inset-0 w-full h-full ${vision.source === "simulated" ? "opacity-0" : ""}`}
+              />
               {vision.source === "simulated" && (
-                <div className="absolute inset-0 bg-gradient-to-b from-[#2a3848] to-[#141c26]">
-                  <div className="absolute left-1/2 top-[18%] h-[52%] w-[42%] -translate-x-1/2 rounded-[46%] bg-[#c9a58a] shadow-inner" />
-                  <div className="absolute left-[38%] top-[38%] h-1.5 w-1.5 rounded-full bg-[#2a211c]" />
-                  <div className="absolute right-[38%] top-[38%] h-1.5 w-1.5 rounded-full bg-[#2a211c]" />
-                  <div className="absolute left-1/2 top-[58%] h-10 w-[58%] -translate-x-1/2 rounded-t-[40%] bg-[#314254]" />
-                  <div className="absolute inset-x-0 bottom-0 bg-black/45 text-center text-[10px] text-white/70 px-2 py-1">
-                    Demo presence · enable camera
+                <div className="absolute inset-0 grid place-items-center bg-white/5 backdrop-blur-xl">
+                  <div className="flex flex-col items-center gap-2 text-white/70">
+                    <span className="grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/10">
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6">
+                        <circle cx="12" cy="8" r="3.2" />
+                        <path d="M5.5 19c1.4-3.2 3.6-4.8 6.5-4.8s5.1 1.6 6.5 4.8" />
+                      </svg>
+                    </span>
+                    <span className="text-[11px] tracking-wide">Camera off</span>
                   </div>
                 </div>
               )}
-            </div>
-            <div className="px-2 py-1.5 text-[11px] flex justify-between text-white/60">
-              <span>Eye {Math.round(vision.metrics.eye_contact_pct || 0)}%</span>
-              <span>Posture {Math.round(vision.metrics.posture_score || 0)}</span>
+              <div className="absolute left-2 top-2 flex gap-1.5">
+                <span className="rounded-full bg-black/45 px-2 py-0.5 text-[10px] text-white/80 backdrop-blur">
+                  Eye {Math.round(vision.metrics.eye_contact_pct || 0)}%
+                </span>
+                <span className="rounded-full bg-black/45 px-2 py-0.5 text-[10px] text-white/80 backdrop-blur">
+                  Posture {Math.round(vision.metrics.posture_score || 0)}
+                </span>
+              </div>
             </div>
           </div>
 

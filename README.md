@@ -1,6 +1,6 @@
 # Emma — Local AI Avatar Interview & Study Coach
 
-A private, **100% free**, **100% local** English coach for Apple Silicon Macs. Emma sits across from you as a live 3D avatar, runs a job interview or a Socratic study session, and scores content, voice, and presence — with no API keys and no cloud inference.
+A private, **100% free**, **100% local** English coach for Apple Silicon Macs. Emma sits across from you as a warm video-call portrait, runs a job interview or a Socratic study session, and scores content, voice, and presence — with no API keys and no cloud inference.
 
 Designed for an **M4 Mac**, including **16 GB RAM**. Demo mode works immediately, even before you download Ollama or Kokoro weights.
 
@@ -56,7 +56,7 @@ COACH_MODE=demo ./scripts/run.sh
 
 ```
 apps/web   React + TypeScript + Vite + Tailwind
-           Three.js talking avatar (facecap.glb, ARKit blendshapes)
+           Photorealistic Emma portrait (optional custom GLB via Three.js)
            MediaPipe Face / Pose / Hand landmarker in the browser
            Hands-free VAD, barge-in, push-to-talk, delivery metrics
 
@@ -68,7 +68,7 @@ apps/api   FastAPI + SQLite (data/coach.db)
 
 **Brain.** Conversation history, retrieved CV/JD or study chunks, live MediaPipe + voice metrics, and an optional webcam JPEG go to local Ollama (`http://localhost:11434`). If Ollama is offline, or `COACH_MODE=demo`, a local demo coach keeps the full UI and tests working.
 
-**Avatar.** A WebGL head-and-shoulders coach with idle breathing, blinking, head sway, listening nods/smiles, a thinking pose, and viseme lip-sync from word timings or audio amplitude. You can upload a custom GLB.
+**Avatar.** The default coach is a photorealistic video-call portrait of Emma, with speaking cross-fades, natural blinks, breathing, and listening nods. A custom `.glb` remains available as an optional 3D toggle.
 
 **Vision.** `@mediapipe/tasks-vision` computes eye contact, posture, head stability/nods, expression, and hand activity at interactive rates on M4. If the camera is unavailable, a simulated presence overlay keeps the studio usable.
 
@@ -102,4 +102,4 @@ Everything stays on your machine: models, transcripts, webcam frames, and report
 
 ## License
 
-Application code in this repository is provided for local personal use. Third-party models and runtimes (Ollama, Kokoro, Whisper, MediaPipe, Three.js facecap) keep their own licenses.
+Application code in this repository is provided for local personal use. Third-party models and runtimes (Ollama, Kokoro, Whisper, MediaPipe, Three.js) keep their own licenses.
